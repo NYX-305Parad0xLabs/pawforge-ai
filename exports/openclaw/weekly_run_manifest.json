@@ -1,0 +1,15 @@
+{
+  "manifest": {
+    "name": "Weekly Optimization",
+    "trigger": "cron 0 8 * * SUN UTC",
+    "steps": [
+      "WeeklyOptimizer ingests analytics plus FailureEvent/DeadLetter trends.",
+      "Score winners/losers, update WinningDesignMemory, and refresh RiskPolicy priors.",
+      "Emit WeeklyOptimizationReport for dashboards and feeding ResearchAgent priors."
+    ],
+    "outputs": [
+      "WeeklyOptimizationReport",
+      "WinningDesignMemory"
+    ]
+  }
+}

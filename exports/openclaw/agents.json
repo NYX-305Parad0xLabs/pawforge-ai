@@ -1,0 +1,40 @@
+{
+  "agents": [
+    {
+      "id": "ResearchAgent",
+      "description": "Executes trend ingestion and populates ProductIdea records.",
+      "skills": ["DailyPetTrendResearch"],
+      "providers": ["trends"]
+    },
+    {
+      "id": "DesignAgent",
+      "description": "Creates prompts/assets via image providers and writes DesignAsset records.",
+      "skills": ["AIPetDesignGenerator"],
+      "providers": ["image", "mockups"]
+    },
+    {
+      "id": "ProductAgent",
+      "description": "Uploads assets to Printify and publishes Shopify listings with margin guardrails.",
+      "skills": ["PrintifyShopifyAutoLister"],
+      "providers": ["commerce"]
+    },
+    {
+      "id": "SocialAgent",
+      "description": "Generates scheduled IG/TikTok/Pinterest posts and queues community replies.",
+      "skills": ["MultiPlatformSocialManager"],
+      "providers": ["social", "notifications"]
+    },
+    {
+      "id": "OptimizationAgent",
+      "description": "Weekly scoring, report generation, and winning design memory updates.",
+      "skills": ["WeeklyOptimizer"],
+      "providers": []
+    },
+    {
+      "id": "ApprovalGate",
+      "description": "Handles approval summaries and switches gate from required to conditional.",
+      "skills": ["OneTimeApprovalNotifier"],
+      "providers": ["notifications"]
+    }
+  ]
+}

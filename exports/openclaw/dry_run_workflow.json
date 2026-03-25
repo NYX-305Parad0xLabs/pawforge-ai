@@ -1,0 +1,15 @@
+{
+  "workflow": {
+    "name": "DryRun",
+    "description": "Default-safe mode: adapters log intents, ApprovalGate stays required, and no outbound publish happens.",
+    "steps": [
+      "GLOBAL_DRY_RUN=true keeps every workflow in audit-only mode.",
+      "OUTBOUND_KILL_SWITCH=false allows the scheduler to keep running without writes.",
+      "All commerce/social/notification adapters are PLACEHOLDER and only record what they would have sent."
+    ],
+    "flags": {
+      "GLOBAL_DRY_RUN": true,
+      "OUTBOUND_KILL_SWITCH": false
+    }
+  }
+}

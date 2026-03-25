@@ -1,0 +1,20 @@
+{
+  "manifest": {
+    "name": "Daily Research & Publish",
+    "trigger": "cron 0 8 * * * UTC",
+    "steps": [
+      "DailyPetTrendResearch (ResearchAgent) harvests trends and writes ProductIdeas.",
+      "AIPetDesignGenerator turns ideas into prompts + DesignAssets.",
+      "PrintifyShopifyAutoLister consults IdempotentOperation records before queuing Printify/Shopify publishing.",
+      "MultiPlatformSocialManager schedules social posts and writes SocialPost rows.",
+      "OneTimeApprovalNotifier compiles the batch summary, creates ApprovalRequest/ApprovalDecision, and pauses until APPROVE."
+    ],
+    "outputs": [
+      "ProductIdea",
+      "DesignAsset",
+      "ProductListing",
+      "SocialPost",
+      "ApprovalDecision"
+    ]
+  }
+}

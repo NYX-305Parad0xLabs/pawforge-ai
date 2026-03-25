@@ -1,0 +1,19 @@
+{
+  "workflow": {
+    "name": "ApprovalGate",
+    "description": "First-run manual gate, switches to conditional policy gating afterward.",
+    "steps": [
+      "OneTimeApprovalNotifier builds summary of research/design/product/social outputs.",
+      "Send summary via Slack/email (dry-run unless automation enabled).",
+      "Pause scheduling until explicit `APPROVE` is recorded.",
+      "Once approved, toggle gate state to `conditional` and rely on RiskPolicy rules."
+    ],
+    "policy": {
+      "first_run_requires_approval": true,
+      "auto_approve_if_confidence_gte": 90,
+      "disallowed_content_keywords": ["spam", "hate"],
+      "max_daily_listing_count": 12,
+      "max_daily_post_count": 7
+    }
+  }
+}

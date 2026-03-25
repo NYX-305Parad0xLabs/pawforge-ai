@@ -1,0 +1,60 @@
+{
+  "skills": [
+    {
+      "id": "daily_pet_trend_research",
+      "name": "DailyPetTrendResearch",
+      "agent": "ResearchAgent",
+      "schedule": "0 8 * * *",
+      "description": "Harvest breed/hobby trends and emit ranked ProductIdea JSON.",
+      "outputs": ["ProductIdea"],
+      "required_env": ["PAWFORGE_REDDIT_USER", "PAWFORGE_X_BEARER"],
+      "dry_run": false
+    },
+    {
+      "id": "ai_pet_design_generator",
+      "name": "AIPetDesignGenerator",
+      "agent": "DesignAgent",
+      "description": "Convert ProductIdea records into design prompts, assets, and mockup jobs.",
+      "outputs": ["DesignAsset"],
+      "required_env": ["PAWFORGE_IMAGE_MODEL_KEY", "PAWFORGE_ASSET_FOLDER"],
+      "dry_run": true
+    },
+    {
+      "id": "printify_shopify_auto_lister",
+      "name": "PrintifyShopifyAutoLister",
+      "agent": "ProductAgent",
+      "description": "Upload assets to Printify + create Shopify GraphQL listings with margin rules.",
+      "outputs": ["ProductListing"],
+      "required_env": ["PAWFORGE_PRINTIFY_KEY", "PAWFORGE_SHOP_URL", "PAWFORGE_SHOPIFY_TOKEN"],
+      "dry_run": true
+    },
+    {
+      "id": "multi_platform_social_manager",
+      "name": "MultiPlatformSocialManager",
+      "agent": "SocialAgent",
+      "description": "Schedule IG/TikTok/Pinterest posts and enqueue community replies.",
+      "outputs": ["SocialPost", "CommunityMessage"],
+      "required_env": ["PAWFORGE_SLACK_WEBHOOK", "PAWFORGE_APPROVER_EMAIL"],
+      "dry_run": true
+    },
+    {
+      "id": "weekly_optimizer",
+      "name": "WeeklyOptimizer",
+      "agent": "OptimizationAgent",
+      "schedule": "0 8 * * SUN",
+      "description": "Weekly scorecard updating WinningDesigns and generating experiments.",
+      "outputs": ["WeeklyOptimizationReport", "WinningDesignMemory"],
+      "required_env": [],
+      "dry_run": false
+    },
+    {
+      "id": "one_time_approval_notifier",
+      "name": "OneTimeApprovalNotifier",
+      "agent": "ApprovalGate",
+      "description": "Send first-batch summary, pause for APPROVE, then switch gate to conditional.",
+      "outputs": ["ApprovalDecision"],
+      "required_env": ["PAWFORGE_SLACK_WEBHOOK", "PAWFORGE_APPROVER_EMAIL"],
+      "dry_run": true
+    }
+  ]
+}

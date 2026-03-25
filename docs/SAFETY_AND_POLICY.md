@@ -1,0 +1,6 @@
+# Safety & Policy
+
+- **Approval gate**: the mission-critical first batch writes `ApprovalRequest` and `ApprovalDecision` rows; human approval toggles the gate to `conditional`, after which `RiskPolicy` (max listings/posts per day, confidence thresholds, banned keywords) decides automation. All approval state is persisted for audit.
+- **Dry-run controls**: `GLOBAL_DRY_RUN=true` keeps provider adapters in audit mode; only after you replace placeholder credentials and are ready should you flip it to `false`. `/control/kill-switch` and `/control/pause` are faster overrides that halt execution until explicitly cleared.
+- **Failure categories**: each failure is classified into validation, authentication, authorization, provider rate limit, provider transient, provider permanent, policy denied, duplicate, dependency unavailable, or manual review. The `/failures` endpoint exposes these, and `/dead-letter/{id}/retry` is the only automated retry path.
+- **Provider placeholders**: Printify, Shopify, social adapters, and notifications log actions but never hit external APIs until automation is enabled and dry-run is suspended; treat every credential (Printify key, Shopify tokens, Slack webhook, email address, image-model key) as `PLACEHOLDER` until you have rotation and policy guardrails in place.

@@ -1,0 +1,17 @@
+{
+  "workflow": {
+    "name": "FailureRecovery",
+    "description": "Typed failure classification, dead-letter entries, and retries for recoverable faults.",
+    "steps": [
+      "Typed failures (validation/auth/provider/policy/duplicate/dependency/manual) are written to FailureEvent rows.",
+      "`DeadLetterEntry` records keep track of the failing skill/run plus attempts and status.",
+      "APScheduler and the orchestrator expose `/failures` and `/dead-letter` for operators; `/dead-letter/{id}/retry` reruns the skill and markings change to `retried`.",
+      "The circuit breaker (pause scheduler, notify Slack) triggers after repeated errors to keep automation safe."
+    ],
+    "circuit_breaker": {
+      "failure_threshold": 3,
+      "pause_duration_minutes": 15,
+      "notify_channels": ["Slack"]
+    }
+  }
+}

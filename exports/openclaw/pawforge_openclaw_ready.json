@@ -1,0 +1,99 @@
+{
+  "agents": [
+    "DailyPetTrendResearch",
+    "AIPetDesignGenerator",
+    "PrintifyShopifyAutoLister",
+    "MultiPlatformSocialManager",
+    "WeeklyOptimizer",
+    "OneTimeApprovalNotifier"
+  ],
+  "skills": [
+    "DailyPetTrendResearch",
+    "AIPetDesignGenerator",
+    "PrintifyShopifyAutoLister",
+    "MultiPlatformSocialManager",
+    "WeeklyOptimizer",
+    "OneTimeApprovalNotifier"
+  ],
+  "schedules": {
+    "DailyPetTrendResearch": "0 8 * * *",
+    "WeeklyOptimizer": "0 8 * * SUN"
+  },
+  "approval_gate": {
+    "state": "conditional",
+    "policy": {
+      "requires_first_approval": true,
+      "auto_approve_confidence": 90
+    }
+  },
+  "providers": [
+    "Printify",
+    "Shopify",
+    "Instagram"
+  ],
+  "provider_health": {
+    "Printify": {
+      "healthy": false,
+      "details": "Missing Printify config (PRINTIFY_API_KEY, PRINTIFY_SHOP_ID)",
+      "configured": false,
+      "mode": "dry-run",
+      "missing_requirements": [
+        "PRINTIFY_API_KEY",
+        "PRINTIFY_SHOP_ID"
+      ]
+    },
+    "Shopify": {
+      "healthy": false,
+      "details": "Missing Shopify config (SHOPIFY_STORE_URL, SHOPIFY_ADMIN_TOKEN)",
+      "configured": false,
+      "mode": "dry-run",
+      "missing_requirements": [
+        "SHOPIFY_STORE_URL",
+        "SHOPIFY_ADMIN_TOKEN"
+      ]
+    },
+    "Instagram": {
+      "healthy": false,
+      "details": "Missing Instagram config (INSTAGRAM_USER_ID, INSTAGRAM_ACCESS_TOKEN)",
+      "configured": false,
+      "mode": "dry-run",
+      "missing_requirements": [
+        "INSTAGRAM_USER_ID",
+        "INSTAGRAM_ACCESS_TOKEN"
+      ]
+    }
+  },
+  "failure_categories": [
+    "validation",
+    "authentication",
+    "authorization",
+    "provider_rate_limit",
+    "provider_transient",
+    "provider_permanent",
+    "policy_denied",
+    "duplicate_operation",
+    "dependency_unavailable",
+    "manual_review_required"
+  ],
+  "idempotent_operations": [
+    "listing_publish"
+  ],
+  "env_vars": [
+    {
+      "name": "GLOBAL_DRY_RUN",
+      "purpose": "Keep workflows in dry-run mode until live enablement happens."
+    },
+    {
+      "name": "OUTBOUND_KILL_SWITCH",
+      "purpose": "Block all outbound publishing from the control plane."
+    },
+    {
+      "name": "PAWFORGE_LIVE_MODE",
+      "purpose": "Guard flag that gates live provider execution overrides."
+    },
+    {
+      "name": "PAWFORGE_DATABASE_URL",
+      "purpose": "Override the default SQLite storage for production databases."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "environment": [
+    {
+      "name": "GLOBAL_DRY_RUN",
+      "purpose": "Keeps every workflow in audit-only mode until automation is deliberate."
+    },
+    {
+      "name": "OUTBOUND_KILL_SWITCH",
+      "purpose": "Emergency stop that returns HTTP 423 for any workflow trigger and keeps approvals paused."
+    },
+    {
+      "name": "PAWFORGE_DATABASE_URL",
+      "purpose": "SQLite default for local-first operation; override with a Postgres DSN for production."
+    },
+    {
+      "name": "PAWFORGE_PRINTIFY_KEY",
+      "purpose": "PLACEHOLDER: Printify bearer token (adapter stays in dry-run until credentials & automation are on)."
+    },
+    {
+      "name": "PAWFORGE_SHOP_URL",
+      "purpose": "PLACEHOLDER: Shopify store domain for the GraphQL admin adapter."
+    },
+    {
+      "name": "PAWFORGE_SHOPIFY_TOKEN",
+      "purpose": "PLACEHOLDER: Shopify access token backing the Admin GraphQL adapter."
+    },
+    {
+      "name": "PAWFORGE_SLACK_WEBHOOK",
+      "purpose": "PLACEHOLDER: Approval summaries are emitted here once the notifier steps out of dry-run."
+    },
+    {
+      "name": "PAWFORGE_APPROVER_EMAIL",
+      "purpose": "PLACEHOLDER: Email destination for the first-batch approval summary."
+    },
+    {
+      "name": "PAWFORGE_ASSET_FOLDER",
+      "purpose": "Local or cloud folder that stores generated design/mocks; defaults to `./assets`."
+    },
+    {
+      "name": "PAWFORGE_REDDIT_USER",
+      "purpose": "Optional trend scraping identity (still stubbed in the mock trend provider)."
+    },
+    {
+      "name": "PAWFORGE_X_BEARER",
+      "purpose": "Optional token for X trend ingestion (mocked until provider layer is implemented)."
+    },
+    {
+      "name": "PAWFORGE_IMAGE_MODEL_KEY",
+      "purpose": "Placeholder key for OpenAI/DALL·E or Ideogram; designs stay mocked until you supply one."
+    },
+    {
+      "name": "PAWFORGE_STORAGE_PATH",
+      "purpose": "Fallback local storage area for assets/logs when using the local storage adapter."
+    }
+  ]
+}
