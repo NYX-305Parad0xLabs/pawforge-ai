@@ -9,8 +9,8 @@ from sqlalchemy import Column, String, Text
 from sqlalchemy.types import TypeDecorator
 from sqlmodel import Field, SQLModel
 
+from pawforge_ai.config import settings
 from pawforge_ai.failure_types import FailureCategory
-from pawforge_ai.utils.time import now_utc
 from pawforge_ai.utils.time import now_utc
 
 
@@ -253,6 +253,7 @@ class AlertEvent(SQLModel, table=True):
     details: Optional[str] = None
     category: Optional[str] = None
     run_id: Optional[int] = Field(default=None, foreign_key="workflowrun.id")
+    operator: Optional[str] = None
     created_at: datetime = Field(default_factory=now_utc)
     resolved: bool = False
     resolved_at: Optional[datetime] = None
@@ -312,3 +313,63 @@ class IdempotentOperation(SQLModel, table=True):
     resource_id: Optional[int] = None
     status: str = "completed"
     last_run: datetime = Field(default_factory=now_utc)
+
+
+class ControlState(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    paused: bool = Field(default=False, nullable=False)
+    kill_switch: bool = Field(default=True, nullable=False)
+    dry_run: bool = Field(default=True, nullable=False)
+    live_enabled: bool = Field(default=False, nullable=False)
+    environment: str = Field(default_factory=lambda: settings.environment.value, nullable=False)
+    version: int = Field(default=1, nullable=False)
+    updated_at: datetime = Field(default_factory=now_utc, nullable=False)
+    updated_by: Optional[str] = None
+
+
+class NotificationHeartbeat(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    last_success_at: Optional[datetime] = None
+    last_failure_at: Optional[datetime] = None
+    last_updated: datetime = Field(default_factory=now_utc)
+
+
+class ManualRecoveryConfirmation(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    scheduler_run_id: str
+    job_name: str
+    operator: Optional[str] = None
+    confirmed_at: datetime = Field(default_factory=now_utc)
+
+
+class SchedulerRunExecution(SQLModel, table=True):
+    id: Optional[int] = Field(default=None, primary_key=True)
+    job_name: str
+    scheduler_run_id: str
+    status: str = "pending"
+    triggered_by: str = "scheduler"
+    scheduled_for: Optional[datetime] = None
+    dedupe_key: Optional[str] = None
+    started_at: datetime = Field(default_factory=now_utc)
+    finished_at: Optional[datetime] = None
+    error_message: Optional[str] = None
+    lease_token: Optional[str] = None
+    lease_expires_at: Optional[datetime] = None
+    created_at: datetime = Field(default_factory=now_utc)
+
+
+class SchedulerRun(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    job_name: str
+    run_id: str | None = None
+    dedupe_key: str | None = None
+    status: str
+    triggered_by: str = 'scheduler'
+    scheduled_for: datetime | None = None
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
+    worker_id: str | None = None
+    error_message: str | None = None
+    lease_token: str | None = None
+    lease_expires_at: datetime | None = None
+    created_at: datetime = Field(default_factory=now_utc)
