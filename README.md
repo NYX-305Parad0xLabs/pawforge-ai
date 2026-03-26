@@ -36,6 +36,10 @@ Copy `.env.example` and populate keys before running production workflows:
 
 Provider integrations are **PROVIDER-CONSTRAINED** until credentials are supplied, and notification hooks remain **STUB** until you wire them to real services.
 
+API access is protected by bearer tokens. Configure `PAWFORGE_API_AUTH_TOKENS` with comma-separated entries like `role[:subject]=token`, for example `operator:alice=operator-token`.
+Every control-plane request must include `Authorization: Bearer <token>`. Tokens map to roles (`viewer`, `operator`, `admin`), and the API refuses mutating or sensitive reads when the provided role does not meet the minimum required scope.
+The `.env.example` file ships with sample tokens (`viewer-token`, `operator-token`, `admin-token`) so you can exercise the auth layers locally; rotate to stronger secrets before any public deployment.
+
 ## Operational control plane
 - `/status/scheduler` reports running state, job IDs, paused/kill-switch flags, and the last scheduler event.
 - `/status/readiness` summarizes environment, live/dry state, scheduler health, provider readiness, failure/dead-letter counts, and blockers.

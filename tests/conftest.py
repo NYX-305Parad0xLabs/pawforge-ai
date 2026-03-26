@@ -6,32 +6,61 @@ from typing import Dict
 import pytest
 from fastapi.testclient import TestClient
 
-from pawforge_ai.api.main import app
+from pawforge_ai.api.main import app, scheduler_manager
+from pawforge_ai.config import settings
 from pawforge_ai.domain import database, models
-from pawforge_ai.control import control_state
 from pawforge_ai.orchestrator.controller import orchestrator
+from pawforge_ai.repositories.control_state_repository import ControlStateConflict, ControlStateRepository
 
 
 @pytest.fixture(autouse=True)
 def reset_database():
+    scheduler_manager.shutdown(wait=False)
     database.reset_db()
     yield
+    database.reset_db()
+    scheduler_manager.shutdown(wait=False)
 
 
-DEFAULT_CONTROL_STATE = control_state.model_dump()
+DEFAULT_CONTROL_STATE = {
+    "paused": False,
+    "kill_switch": True,
+    "dry_run": True,
+    "live_enabled": False,
+}
 
 
 @pytest.fixture(autouse=True)
 def reset_control_state():
-    for key, value in DEFAULT_CONTROL_STATE.items():
-        setattr(control_state, key, value)
+    state = ControlStateRepository.create_default_state_if_missing()
+    try:
+        ControlStateRepository.update_state(
+            expected_version=state.version,
+            patch=DEFAULT_CONTROL_STATE,
+            actor="tests",
+        )
+    except ControlStateConflict:
+        new_state = ControlStateRepository.get_current_state()
+        ControlStateRepository.update_state(
+            expected_version=new_state.version,
+            patch=DEFAULT_CONTROL_STATE,
+            actor="tests",
+        )
     orchestrator.set_provider_live_mode(False)
     yield
 
 
+def _token_for_role(role: str) -> str:
+    for token, entry in settings.api_auth_tokens.items():
+        if entry.get("role") == role:
+            return token
+    raise RuntimeError(f"Missing API auth token for role {role}")
+
+
 @pytest.fixture
 def client() -> TestClient:
-    with TestClient(app) as client:
+    headers = {"Authorization": f"Bearer {_token_for_role('operator')}"}
+    with TestClient(app, headers=headers) as client:
         yield client
 
 

@@ -4,7 +4,7 @@ import os
 from enum import Enum
 from typing import Any, Callable, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, PrivateAttr
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr
 
 
 class RuntimeEnvironment(str, Enum):
@@ -20,6 +20,33 @@ def _get_env_bool(key: str, default: bool) -> bool:
     if raw is None:
         return default
     return raw.lower() in ("1", "true", "yes")
+
+
+def _parse_api_auth_tokens() -> Dict[str, Dict[str, str]]:
+    raw = os.getenv("PAWFORGE_API_AUTH_TOKENS", "")
+    tokens: Dict[str, Dict[str, str]] = {}
+    for entry in raw.split(","):
+        entry = entry.strip()
+        if not entry or "=" not in entry:
+            continue
+        descriptor, token = entry.split("=", 1)
+        token = token.strip()
+        descriptor = descriptor.strip()
+        if not token or not descriptor:
+            continue
+        parts = descriptor.split(":", 1)
+        role = parts[0].lower()
+        subject = parts[1] if len(parts) > 1 and parts[1] else role
+        if role not in ("viewer", "operator", "admin"):
+            continue
+        tokens[token] = {"role": role, "subject": subject}
+    if not tokens:
+        tokens = {
+            "viewer-token": {"role": "viewer", "subject": "viewer"},
+            "operator-token": {"role": "operator", "subject": "operator"},
+            "admin-token": {"role": "admin", "subject": "admin"},
+        }
+    return tokens
 
 
 class AppSettings(BaseModel):
@@ -44,6 +71,9 @@ class AppSettings(BaseModel):
     instagram_graph_url: str
     instagram_user_id: Optional[str]
     instagram_access_token: Optional[str]
+    notification_email: Optional[str]
+    notification_slack_webhook: Optional[str]
+    api_auth_tokens: Dict[str, Dict[str, str]] = Field(default_factory=dict)
 
     _live_mode_missing_credentials_override: Callable[[], List[str]] | None = PrivateAttr(None)
 
@@ -75,7 +105,10 @@ class AppSettings(BaseModel):
             "instagram_graph_url": os.getenv("INSTAGRAM_GRAPH_URL", "https://graph.facebook.com"),
             "instagram_user_id": os.getenv("INSTAGRAM_USER_ID"),
             "instagram_access_token": os.getenv("INSTAGRAM_ACCESS_TOKEN"),
+            "notification_email": os.getenv("NOTIFICATION_EMAIL"),
+            "notification_slack_webhook": os.getenv("NOTIFICATION_SLACK_WEBHOOK"),
         }
+        data["api_auth_tokens"] = _parse_api_auth_tokens()
         return cls(**data)
 
     def live_mode_missing_credentials(self) -> List[str]:
@@ -96,6 +129,9 @@ class AppSettings(BaseModel):
         if not self.instagram_user_id:
             missing.append("INSTAGRAM_USER_ID")
         return missing
+
+    def notification_ready(self) -> bool:
+        return bool(self.notification_email or self.notification_slack_webhook)
 
 
 settings = AppSettings.from_env()
